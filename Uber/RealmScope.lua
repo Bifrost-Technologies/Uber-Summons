@@ -287,7 +287,7 @@ local function buildFilterMenu(self,anchor)
   m.checks[#m.checks+1]={key=opt.key,box=box,label=txt,staticLabel=opt.label}
  end
  local function menuBtn(text,point,x,fn)
-  local btn=CreateFrame('Button',nil,m,'UIPanelButtonTemplate');btn:SetSize(94,26);btn:SetPoint(point,x,14);btn:SetText(text);btn:SetScript('OnClick',fn);return btn
+  local btn=CreateFrame('Button',nil,m,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(btn)end;btn:SetSize(94,26);btn:SetPoint(point,x,14);btn:SetText(text);btn:SetScript('OnClick',fn);return btn
  end
  menuBtn('Show all','BOTTOMLEFT',14,function()self:SetDriverFilter('ALL')end)
  menuBtn('Reset','BOTTOM',0,function()self:SetDriverFilter('RESET')end)
@@ -305,7 +305,7 @@ function U:Refresh(...)
  end end
  local view=self.views and self.views.Drivers
  if view and not self.scopeFilterButton then
-  local b=CreateFrame('Button',nil,view,'UIPanelButtonTemplate');self.scopeFilterButton=b
+  local b=CreateFrame('Button',nil,view,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;self.scopeFilterButton=b
   b:SetSize(330,28);b:SetPoint('TOPRIGHT',-12,-4)
   buildFilterMenu(self,b)
   if view.HookScript then view:HookScript('OnHide',function()if self.filterMenu then self.filterMenu:Hide()end end)end

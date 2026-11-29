@@ -1,11 +1,11 @@
 -- Final public protocol boundary: validate before older wrappers can mutate caches.
 local U=Uber
-local counts={Q={1},R={4,5},A={3},S={9},D={4},HELLO3={2},H3={7},SCOPE1={3},SCOPE2={6},DISCOVER5={2},
+local counts={PROVIDER1={4},Q={1},R={4,5},A={3},S={9},D={4},HELLO3={2},H3={7},SCOPE1={3},SCOPE2={6},DISCOVER5={2},
  B3={5},Q3={10},C3={2},CA3={2},M3={5},MA3={3},END3={3},RC3={4},TIME4={3},RESERVED4={3},
  LINK4={3},CAST4={8},PARTYCAST4={8},ARRIVE4={8},PARTYARRIVE4={8},DELIVERED4={4},
  ADMINPING4={1},ADMINHERE4={1},ADMIN4={9},ROSTER={1},ROSTER4={2},ROSTERNEXT4={2},DRIVER={4,5},APPLY={2,3},
  LOCATION4={5},EVIDENCE4={7},EVIDENCEACK4={2},ME7={4},ACK7={3},LEAVE7={1},CAP7={5},KEEP1={6},KEEP2={8},KEEPQ1={1},PHASE1={4},PHASER1={2},RATE5={3},STARS5={3}}
-local shared={Q=true,S=true,HELLO3=true,H3=true,SCOPE1=true,SCOPE2=true,DISCOVER5=true,ADMIN4=true,DRIVER=true,LOCATION4=true,ME7=true,LEAVE7=true,CAP7=true,KEEP1=true,KEEP2=true,KEEPQ1=true}
+local shared={PROVIDER1=true,Q=true,S=true,HELLO3=true,H3=true,SCOPE1=true,SCOPE2=true,DISCOVER5=true,ADMIN4=true,DRIVER=true,LOCATION4=true,ME7=true,LEAVE7=true,CAP7=true,KEEP1=true,KEEP2=true,KEEPQ1=true}
 local channels={WHISPER=true,GUILD=true,PARTY=true,RAID=true}
 local function clean(s,max)return type(s)=='string'and #s>0 and #s<=max and not s:find('[%c|]')end
 function U:CheckPacket(text,channel)

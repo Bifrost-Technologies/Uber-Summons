@@ -1,4 +1,10 @@
-## Unreleased
+## 0.5.10
+
+- Permit level 30+ Warlocks and level 50+ Mages to provide service without creator approval; updated clients discover sender-bound provider profiles.
+- Add private summon history and trade/payment receipts, selected-target summon announcements, and cyan controls with separated header buttons.
+- Merge the origin ruleset/filter and popup fixes below; preserve provider class/online filters for open enrollment.
+
+## Integrated origin changes
 
 - Detect WoW Forever rulesets (`Normal`, `PvP`, `RP`, `RPPvP`) and display Ruleset / Faction on each driver card in the `Drivers` tab; allow cross-shard matching within the same ruleset and faction.
 - Replace the `Drivers` scope toggle button with a checkmark filter dropdown (`Available to me`, `Online only` — both enabled by default — plus `Warlocks (Summons)` and `Mages (Portals)`), with online-first sorting and an empty-filter hint.

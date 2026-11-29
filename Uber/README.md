@@ -1,18 +1,44 @@
+## Private trade confirmation (0.5.7)
+
+Confirmed trades and payment details are saved privately. Uber prints a local Trade confirmed message in your chat window, visible only to you. Payment confirmations never go to party/raid/whisper chat. Confirmation text omits amounts; amounts remain in the private log. Summon start/success announcements still go to your group.
+
+## Automatic summon announcements (0.5.6)
+
+Target the party/raid member and cast Ritual of Summoning normally. Uber captures that selected group member at cast start and announces summoning them. No rider panel is required. Switching targets afterward does not change the recorded recipient.
+
+A native accepted-summon status or an observed not-nearby to nearby transition announces summon successful, once. The log distinguishes acceptance, observed proximity and corroborated arrival; proximity alone cannot prove how they traveled. Someone already nearby does not trigger a new-arrival confirmation. Payments are acknowledged without amounts. Keep Order chat ON in /uber log.
+
+Native in-game verification remains pending.
+
+## Reliable summon target (0.5.5)
+
+Use /uber summon, select the rider, then click Summon. Uber's own physical spell button binds the recipient so the ticket/name announcement does not depend on missing spell-target data. No guild addon or Titans toolkit is needed. Requires a warlock with Ritual of Summoning; native helpers, reagents and spell rules still apply.
+
+/uber log has a Summon rider button and private announcement status for troubleshooting. Ordinary action-bar/macro casts can only be named when the client exposes their target.
+
+## Private summon log (0.5.1)
+
+Open /uber log or /ubersummonlog, or click Private summon log in Uber. Native summons are recorded with local timestamps. Real active booking tickets appear in party/raid chat when the ritual is cast, with arrival unconfirmed until Uber's existing cast/customer-travel evidence corroborates it. Unbooked casts are labelled walk-ups.
+
+The list, timestamps and payments stay private. Confirmed trades are saved; uncertain payment-to-order links are labelled inferred. Existing confirmed driver-mail receipt amounts are retained with the ticket. Chat updates can be turned off in the private log. Legacy guild summon history is imported once when its saved data is loaded, without inventing Uber tickets or deleting the original.
+
+In-game ritual/chat/trade validation remains pending.
+
 # Uber
 
-One addon for Warlock summons, Mage portals, customers and reviewed providers. Open **/uber**. Targets Forever Interface 16001; standalone, MIT, no required addon or executable dependency.
+One addon for Warlock summons, Mage portals, customers and eligible providers. Open **/uber**. Targets Forever Interface 16001; standalone, MIT, no required addon or executable dependency.
 
 Current source: **0.5.0-beta.14**. This is a beta with live-client checks still required.
 
 ## Start here
 
-- Drivers: browse approved providers. Creator **Bîfrost Titan** stays listed offline. Gray means offline/unconfirmed, not ready service.
+- Drivers: browse eligible providers discovered by updated clients. Gray means offline/unconfirmed, not ready service.
 - Book a summon: choose a provider, destination, group size, supplies and notes. Configure price/priority/tip options; Mage orders have a 22s minimum per portal cast.
 - Schedule ahead: choose a local date/time up to 30 days ahead. Offline reservations remain local until the provider returns; receipt and manual acceptance are separate steps.
 - Track & map: watch service status, chosen ETA and fresh provider location. Readiness whispers are clicked actions.
-- Driver desk: approved providers open service at login by default; use the saved startup preference or close service as needed, inspect requests and quotes, accept reservations or start setup, and update camp status.
-- Recruitment: prepare a native-mail application to accented **Bîfrost Titan**, then review and click Send yourself. The creator reviews class, readiness and conduct manually.
-- Creator administration is supplied only in a separate private companion. Public Uber contains no provider management or creator census methods/UI. Clients accept policy updates only from the native creator identity and retain cached approvals. New clients need an authentic creator roster before booking newly added providers; existing approved peers keep working while the creator is offline.
+- Driver desk: level 30+ Warlocks and level 50+ Mages can open service without an application. Eligible providers open service at login by default; use the saved startup preference or close service as needed, inspect requests and quotes, accept reservations or start setup, and update camp status.
+- Recruitment: see provider requirements and open Driver desk; no application or creator approval is required.
+- Creator administration is supplied only in a separate private companion. Public Uber contains no provider management or creator census methods/UI. Clients accept moderation policy updates only from the native creator identity. Open-provider enrollment does not grant admin privileges. Remote class/level is self-reported; matching realm/faction and fresh presence are still required for immediate bookings.
 - Receipts & delivery timeline: inspect timestamped cast, travel, native mailbox and reported evidence; filter by character or order.
 
 ## Delivery rules
@@ -73,3 +99,6 @@ per 30 seconds. Run `/uber network` to see up to five recent metadata-only failu
 and any native sender/query that triggered a reply. This is not evidence of an
 attack or a new ride; check the incoming requests list for actual rider requests.
 Records are bounded to 50 and reset on reload. A send success is not delivery proof.
+
+
+Provider eligibility (0.5.10): anyone with a level 30+ Warlock or level 50+ Mage can open service from Driver desk without applying. Both provider and rider need this update for open-provider discovery. Native guild/group channels and realm/faction booking limits apply.

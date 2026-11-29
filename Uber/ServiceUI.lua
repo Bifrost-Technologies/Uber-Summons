@@ -1,7 +1,7 @@
 local U=Uber
 local function label(f,text,x,y,w,h)local t=f:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall");t:SetPoint("TOPLEFT",x,y);t:SetSize(w,h or 26);t:SetJustifyH("LEFT");t:SetJustifyV("TOP");t:SetText(text);return t end
 local function edit(f,text,x,y,w)local e=CreateFrame("EditBox",nil,f,"InputBoxTemplate");e:SetPoint("TOPLEFT",x,y);e:SetSize(w,26);e:SetAutoFocus(false);e:SetText(text);e:SetMaxLetters(60);e:SetScript("OnEscapePressed",function(s)s:ClearFocus()end);return e end
-local function button(f,text,x,y,w,fn)local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");b:SetPoint("TOPLEFT",x,y);b:SetSize(w,28);b:SetText(text);b:SetScript("OnClick",fn);return b end
+local function button(f,text,x,y,w,fn)local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(b)end;b:SetPoint("TOPLEFT",x,y);b:SetSize(w,28);b:SetText(text);b:SetScript("OnClick",fn);return b end
 function U:CurrentQuote()
  if self.online and self.selected then local r=self.db.inbox[self.selected];if r and r.quote then return self:Billing()[r.quote]end end
  return self.lastQuote and self:Billing()[self.lastQuote]

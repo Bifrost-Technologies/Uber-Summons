@@ -1,10 +1,10 @@
 # Uber
 
-Warlock summons, Mage portals, & Server Phasing all in one World of Warcraft addon: reviewed provider cards, itemized prices, advance reservations, setup status, map positions and receipt/delivery timelines.
+Warlock summons, Mage portals, & Server Phasing all in one World of Warcraft addon: eligible provider cards, itemized prices, advance reservations, setup status, map positions and receipt/delivery timelines.
 
 ## Features
 
-- Creator/provider administration, manual driver review, hours, managed rates and moderation controls.
+- Open enrollment for level 30+ Warlocks and level 50+ Mages; creator moderation and managed-rate controls remain in the separate private companion.
 - Live and offline provider cards; offline advance requests remain local until delivered and accepted.
 - Custom destinations, party sizes, preparation notes, priority requests and optional tips.
 - Player-controlled native-mail drafts and separate sent/received evidence.
@@ -56,3 +56,6 @@ Lua, manifests, Markdown, licenses, build/verification scripts and required runt
 ## Current release
 
 Uber 0.5.0-beta.11 adds the first-run welcome splash and minimap guide, plus founder-online gating for private network status reports. The splash uses the supplied 1152×768 artwork at a proportional 768×512 display size. Run `./Build.ps1` to validate and package the addon without changing game folders or publishing.
+
+
+Current feature checks: run `node scripts/check-current-features.cjs` with a Lua runner on PATH, or pass its executable path. For Fengari, set `FENGARI_LUA` to its installed `lua-cli.js` file. These tests use the declared manifest order and cover open-provider eligibility/filter integration plus private summon history. Native multiplayer acceptance remains separate.

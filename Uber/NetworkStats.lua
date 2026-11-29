@@ -173,7 +173,7 @@ end
 local events=CreateFrame('Frame');for _,e in ipairs({'GROUP_ROSTER_UPDATE','PLAYER_REGEN_ENABLED'})do pcall(events.RegisterEvent,events,e)end
 events:SetScript('OnEvent',function()if U.db then U:MaybeExpandSummonRaid()end end)
 local function label(f,text,x,y,w,h)local t=f:CreateFontString(nil,'OVERLAY','GameFontHighlightSmall');t:SetPoint('TOPLEFT',x,y);t:SetSize(w,h or 26);t:SetJustifyH('LEFT');t:SetJustifyV('TOP');t:SetText(text);return t end
-local function button(f,text,x,y,w,fn)local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');b:SetPoint('TOPLEFT',x,y);b:SetSize(w,26);b:SetText(text);b:SetScript('OnClick',fn);return b end
+local function button(f,text,x,y,w,fn)local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;b:SetPoint('TOPLEFT',x,y);b:SetSize(w,26);b:SetText(text);b:SetScript('OnClick',fn);return b end
 function U:ShowNetwork()
  if not self.db then return end;self:StatsDB()
  if not self.networkFrame then

@@ -56,3 +56,25 @@ Owner requests stable public releases on default-branch pushes. Plain X.Y.Z TOC 
 
 ## Ruleset/faction directory, filter dropdown & UI fixes
 Added WoW Forever `Normal`/`PvP`/`RP`/`RPPvP` ruleset detection and Ruleset + Faction matching/display in `Uber/RealmScope.lua`, `Uber/Roster.lua`, `Uber/Presence.lua`, and `Uber/PeerDiscovery.lua`, replaced the `Drivers` filter toggle with a checkmark dropdown (`U:DriverFilters`, `U:SetDriverFilter`, `UberFilterMenu`) defaulting to `Available to me` + `Online only` with Warlock/Mage class toggles and online-first sorting, fixed popup window strata/dragging in `PhaseKeepers.lua`/`SummonHelpers.lua`/`NetworkStats.lua`/`Notifications.lua`/`ServiceUI.lua`/`Roster.lua`, and moved `rememberServiceCheck` clear of ETA controls in `Uber/ServicePreferences.lua`.
+
+## Private summon log — 0.5.1
+
+SummonLog.lua adds the owner-requested private per-character Uber ticket/time/payment log and current-ticket party/raid status. It loads before PeerDiscovery; Protocol remains last. Logging observes existing delivery evidence without weakening native sender/booking/payment authority. See Uber/DEVELOPMENT.md for migration out of the guild addon, retention/pacing, evidence distinctions and regression/native validation status.
+
+
+## Open provider eligibility — 0.5.10, 2026-11-29
+
+Owner replaces mandatory creator approval with level 30+ Warlock / level 50+ Mage eligibility. OpenProviders.lua loads after PeerDiscovery and before final Protocol. Approved is the compatibility eligibility predicate: local native class/level must meet thresholds; legacy approved/founder records do not bypass missing level evidence. Existing explicit BANNED/REMOVED policies remain enforced. Admin and billing authority do not follow from eligibility; managed rates and receipts remain unchanged.
+
+PROVIDER1|class|level|timestamp enrolls only the authenticated native sender, not a named third party. Remote class/level is a sender claim, not server attestation. Final protocol still validates channel, byte/field bounds and receive budget before enrollment. Accept fresh (90s past / 10s future), integral bounded levels and supported classes only; reject older timestamps. Save at most 200 profiles for up to seven days for offline reservations; live booking still requires fresh native presence and matching realm/faction. Identity packets precede scope/presence/status per endpoint every 15 seconds at most, using existing dispatch/reachability/backoff; no global registry or cross-network capability is added. Older clients cannot discover unreviewed providers; providers and riders need the updated addon. Native multiplayer validation remains pending.
+
+Automatic login availability continues the existing service preference; it now checks native eligibility instead of creator approval. UI directs eligible users to Driver desk without an application. Level/world events refresh controls; loss of eligibility closes availability on the next existing tick. Legacy application/history/policy records are preserved. No publication authorized or performed.
+
+
+## Origin merge — 2026-11-29
+
+Preserved local 0.5.10 in branch codex/uber-preserved-0.5.10-20261129 (commit 51eec4a) and a verified 134-file working-tree snapshot plus Git bundle before pulling. Fast-forwarded main from 8f28b0f to origin/main ed93e41, then integrated the preservation branch. Retained origin's ruleset/faction matching, native discovery changes, checkmark filters and popup top-level/dragging fixes together with cyan controls, private summon log/selected-target announcements and level-based open providers. Five textual conflict files were reconciled (both guides, RealmScope, Roster, ServicePreferences).
+
+Semantic integration: OpenProviders.ProviderDirectory honors origin's online/class/availability filters, online-first sorting and lastDirectoryCount for the empty-state hint. It no longer bypasses the new dropdown through its later override. Origin's clear-of-ETA checkbox x555/y-64 and width-constrained label supersede the earlier x570 placement; creator approval is not reintroduced. Native popup/gameplay validation remains pending. No public push, tag or upload performed.
+
+Post-merge validation: all 45 integration-workspace suites pass; manifest audit compiles 131 Lua sources across 21 manifests. Portable repository checks also pass, including 42 current-manifest provider/filter/ruleset checks and private summon-log regression checks. Legacy test fixtures were updated to supply DriverClass and select offline-inclusive filters/find the creator by identity, reflecting origin defaults and online-first ordering. No gameplay acceptance is inferred. Both client TOCs remain 0.5.10 and byte-identical; final Protocol ordering and original SummonLog content were preserved. The earlier behind-origin status is resolved by this local merge; publication remains separate.

@@ -1,4 +1,23 @@
 local U=Uber
+-- Native button states share the same cyan palette throughout Uber.
+function U:StyleButton(b)
+    if not b or not b.CreateTexture then return b end
+    local states={
+        {'SetNormalTexture',.035,.32,.43,1},
+        {'SetPushedTexture',.02,.20,.29,1},
+        {'SetHighlightTexture',.15,.85,1,.28},
+        {'SetDisabledTexture',.08,.14,.18,1},
+    }
+    for _,s in ipairs(states)do
+        local t=b:CreateTexture(nil,'BACKGROUND')
+        if t then t:SetAllPoints(b);t:SetColorTexture(s[2],s[3],s[4],s[5]);b[s[1]](b,t)end
+    end
+    b:SetNormalFontObject('GameFontHighlight')
+    b:SetHighlightFontObject('GameFontHighlight')
+    b:SetDisabledFontObject('GameFontDisable')
+    return b
+end
+
 local colors={bg={.015,.035,.085},card={.035,.075,.15},accent={.30,.65,1},border={.16,.36,.65}}
 local function panel(parent,w,h,x,y)
     local f=CreateFrame("Frame",nil,parent,"BackdropTemplate");f:SetSize(w,h);f:SetPoint("TOPLEFT",x,y)
@@ -10,7 +29,7 @@ local function label(f,text,x,y,w,h,big)
     t:SetPoint("TOPLEFT",x,y);t:SetSize(w,h or 24);t:SetJustifyH("LEFT");t:SetJustifyV("TOP");t:SetText(text);return t
 end
 local function button(f,text,x,y,w,fn)
-    local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");b:SetPoint("TOPLEFT",x,y);b:SetSize(w,30);b:SetText(text);b:SetScript("OnClick",fn);return b
+    local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(b)end;b:SetPoint("TOPLEFT",x,y);b:SetSize(w,30);b:SetText(text);b:SetScript("OnClick",fn);return b
 end
 local function edit(f,text,x,y,w,multi)
     local b=CreateFrame("EditBox",nil,f,"InputBoxTemplate");b:SetPoint("TOPLEFT",x,y);b:SetSize(w,multi and 82 or 28)
@@ -43,19 +62,19 @@ function U:Show()
         f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=16});f:SetBackdropColor(unpack(colors.bg));f:SetBackdropBorderColor(unpack(colors.border))
         f:EnableMouse(true);f:SetMovable(true);f:RegisterForDrag("LeftButton");f:SetScript("OnDragStart",f.StartMoving);f:SetScript("OnDragStop",f.StopMovingOrSizing)
         label(f,"UBER",28,-22,180,32,true):SetTextColor(unpack(colors.accent))
-        label(f,"Summons, portals and your next adventure.",180,-27,345)
+        label(f,"Summons, portals and your next adventure.",180,-27,260)
         button(f,"X",880,-18,34,function()f:Hide()end)
         self.views={};self.tabs={}
         for i,title in ipairs({"Drivers","Book a summon","Track & map","Driver desk","Recruitment"})do
             local key=title;self.tabs[key]=button(f,title,26+(i-1)*180,-72,168,function()self:Tab(key)end)
             local view=CreateFrame("Frame",nil,f);view:SetPoint("TOPLEFT",24,-120);view:SetSize(892,520);self.views[key]=view
         end
-        self.footer=label(f,"",28,-654,880,30)
+        self.footer=label(f,"",214,-666,690,22)
         local v=self.views["Book a summon"]
         label(v,"Where are we setting up?",12,-4,700,34,true)
         label(v,"Driver character-realm",12,-48,250);self.provider=edit(v,self.db.provider,260,-44,390)
         button(v,"Use driver",668,-44,208,function()
-            local n=self.provider:GetText();if #n<=100 and not n:find("[%c|]")then self.db.provider=n;self:RefreshProvider();self:Notice(self:Approved(n)and "Driver selected."or "Driver awaits dispatcher approval / roster refresh.")end
+            local n=self.provider:GetText();if #n<=100 and not n:find("[%c|]")then self.db.provider=n;self:RefreshProvider();self:Notice(self:Approved(n)and "Driver selected."or "Provider class/level not yet received. Refresh the driver directory.")end
         end)
         label(v,"Dungeon, zone or custom FOB",12,-92,250);self.destination=edit(v,"",260,-88,615)
         label(v,"Party size (1–40)",12,-134,240);self.party=edit(v,"5",260,-130,90)
@@ -88,7 +107,7 @@ function U:Show()
         label(v,"Available once your driver opens service. Your click sends one whisper; the driver casts manually.",452,-448,425,36)
         v=self.views["Driver desk"]
         self.driverHeader=label(v,"",12,-4,860,46,true)
-        button(v,"Open / close my service",12,-62,275,function()self:Notice(self:OpenService()and "Availability updated."or "Only approved Warlock or Mage drivers can open service.")end)
+        button(v,"Open / close my service",12,-62,275,function()self:Notice(self:OpenService()and "Availability updated."or "Requires a level 30+ Warlock or level 50+ Mage.")end)
         label(v,"ETA minutes",310,-68,130);self.minutes=edit(v,"15",450,-62,80)
         for i,s in ipairs({"ACCEPTED","TRAVELING","SETTING_UP","READY","PAUSED","COMPLETE","CANCELLED"})do local status=s
             button(v,self.statusLabels[s],12+((i-1)%4)*220,-110-math.floor((i-1)/4)*38,208,function()self:Notice(self:SetStatus(status,self.minutes:GetText())and "Camp status published."or "Open service and accept an order first.")end)
