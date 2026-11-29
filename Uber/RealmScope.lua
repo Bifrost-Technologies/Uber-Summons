@@ -157,7 +157,7 @@ function U:Refresh(...)
  end end
  local view=self.views and self.views.Drivers
  if view and not self.scopeFilterButton then
-  local b=CreateFrame('Button',nil,view,'UIPanelButtonTemplate');self.scopeFilterButton=b
+  local b=CreateFrame('Button',nil,view,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;self.scopeFilterButton=b
   b:SetSize(285,28);b:SetPoint('TOPRIGHT',-12,-4)
   b:SetScript('OnClick',function()self:SetProviderFilter(self:ProviderFilter()=='LOCAL'and 'ALL'or 'LOCAL')end)
   b:SetScript('OnEnter',function()GameTooltip:SetOwner(b,'ANCHOR_BOTTOM');GameTooltip:SetText('My realm + faction / All known networks');GameTooltip:AddLine('All realm types are supported. All shows known cached providers; native messaging and booking restrictions still apply.',1,1,1,true);GameTooltip:Show()end)

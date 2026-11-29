@@ -49,7 +49,7 @@ function U:RefreshNotifications()
  self.mailToast:SetText((d.toast and '[ON] 'or '[OFF] ')..'Popup notices')
 end
 local function button(p,t,x,y,w,h,fn)
- local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');b:SetSize(w,h);b:SetPoint('TOPLEFT',x,y);b:SetText(t);b:SetScript('OnClick',fn);return b
+ local b=CreateFrame('Button',nil,p,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;b:SetSize(w,h);b:SetPoint('TOPLEFT',x,y);b:SetText(t);b:SetScript('OnClick',fn);return b
 end
 function U:ShowMailbox()
  if not self.db then return end
@@ -132,7 +132,7 @@ function U:ShowWelcome(force)
   local title=f:CreateFontString(nil,'OVERLAY','GameFontNormalHuge');title:SetPoint('TOP',0,-30);title:SetText('UBER SUMMONS');title:SetTextColor(.75,.95,1)
   local subtitle=f:CreateFontString(nil,'OVERLAY','GameFontHighlight');subtitle:SetPoint('TOP',title,'BOTTOM',0,-8);subtitle:SetText('WARLOCK SUMMONS  |  MAGE PORTALS  |  DIMENSIONAL TRAVEL');subtitle:SetTextColor(.78,.85,1)
   local prompt=f:CreateFontString(nil,'OVERLAY','GameFontNormal');prompt:SetPoint('BOTTOM',0,88);prompt:SetText('Your next adventure is only a click away.')
-  local continue=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');self.welcomeContinue=continue;continue:SetSize(300,42);continue:SetPoint('BOTTOM',0,34);continue:SetText('Show me the Uber minimap icon')
+  local continue=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(continue)end;self.welcomeContinue=continue;continue:SetSize(300,42);continue:SetPoint('BOTTOM',0,34);continue:SetText('Show me the Uber minimap icon')
   local function continueWelcome()
    U:NotificationDB().welcomeSeen=true;f:Hide();U:ShowMinimapGuide()
   end

@@ -24,7 +24,7 @@ function U:DriverMenu(who,anchor)
         f:SetSize(240,186);f:SetFrameStrata("TOOLTIP");f:SetClampedToScreen(true);f:EnableMouse(true)
         f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12});f:SetBackdropColor(.025,.055,.12,1)
         for i,item in ipairs({{"Request summons","request"},{"Add friend","friend"},{"Ask to join guild","guild"},{"Rate completed service","rate"},{"Close",false}})do
-            local action=item[2];local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");b:SetPoint("TOPLEFT",10,-10-(i-1)*34);b:SetSize(220,28);b:SetText(item[1])
+            local action=item[2];local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(b)end;b:SetPoint("TOPLEFT",10,-10-(i-1)*34);b:SetSize(220,28);b:SetText(item[1])
             b:SetScript("OnClick",function()f:Hide();if action then self:DriverAction(self.menuName,action)end end)
         end
     end
@@ -38,7 +38,7 @@ function U:Show()
         local title=f:CreateFontString(nil,"OVERLAY","GameFontNormalLarge");title:SetPoint("TOPLEFT",12,-4);title:SetText("Meet your approved summons & portal drivers")
         local tip=f:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall");tip:SetPoint("TOPLEFT",12,-44);tip:SetSize(860,35);tip:SetJustifyH("LEFT");tip:SetText("Choose Order Uber, or right-click a driver for summons, friends and guild requests. Class icon shown when a live portrait is unavailable.")
         self.availability=tip
-        local helpers=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');helpers:SetPoint('TOPRIGHT',-12,-54);helpers:SetSize(180,26);helpers:SetText('Find summon click helpers');helpers:SetScript('OnClick',function()SummonClickHelpers:Show()end)
+        local helpers=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(helpers)end;helpers:SetPoint('TOPRIGHT',-12,-54);helpers:SetSize(180,26);helpers:SetText('Find summon click helpers');helpers:SetScript('OnClick',function()SummonClickHelpers:Show()end)
         self.rosterRows={}
         for i=1,4 do
             local row=CreateFrame("Button",nil,f,"BackdropTemplate");self.rosterRows[i]=row
@@ -47,14 +47,14 @@ function U:Show()
             row.icon=row:CreateTexture(nil,"ARTWORK");row.icon:SetPoint("TOPLEFT",12,-11);row.icon:SetSize(54,54)
             row.title=row:CreateFontString(nil,"OVERLAY","GameFontNormalLarge");row.title:SetPoint("TOPLEFT",84,-14);row.title:SetSize(510,24);row.title:SetJustifyH("LEFT")
             row.info=row:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall");row.info:SetPoint("TOPLEFT",84,-36);row.info:SetSize(510,46);row.info:SetJustifyH("LEFT")
-            local order=CreateFrame("Button",nil,row,"UIPanelButtonTemplate");row.order=order;order:SetPoint("TOPRIGHT",-48,-22);order:SetSize(170,32);order:SetText("Order Uber")
+            local order=CreateFrame("Button",nil,row,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(order)end;row.order=order;order:SetPoint("TOPRIGHT",-48,-22);order:SetSize(170,32);order:SetText("Order Uber")
             order:SetScript("OnClick",function()if row.driver then self:SelectDriver(row.driver)end end)
-            local tools=CreateFrame("Button",nil,row,"UIPanelButtonTemplate");tools:SetPoint("TOPRIGHT",-10,-22);tools:SetSize(30,32);tools:SetText("...")
+            local tools=CreateFrame("Button",nil,row,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(tools)end;tools:SetPoint("TOPRIGHT",-10,-22);tools:SetSize(30,32);tools:SetText("...")
             tools:SetScript("OnClick",function()if row.driver then self:DriverMenu(row.driver,row)end end)
             row:SetScript("OnClick",function(_,mouse)if row.driver then if mouse=="RightButton"then self:DriverMenu(row.driver,row)else self:SelectDriver(row.driver)end end end)
         end
         for i,text in ipairs({"Previous drivers","Next drivers","Refresh roster"})do
-            local index=i;local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");b:SetPoint("TOPLEFT",12+(i-1)*294,-466);b:SetSize(278,30);b:SetText(text)
+            local index=i;local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(b)end;b:SetPoint("TOPLEFT",12+(i-1)*294,-466);b:SetSize(278,30);b:SetText(text)
             b:SetScript("OnClick",function()if index==3 then self:RefreshProvider()else self.rosterPage=math.max(1,(self.rosterPage or 1)+(index==1 and -1 or 1))end;self:Refresh()end)
         end
     end
@@ -117,7 +117,7 @@ function U:ShowStars(who)
  if not self.ratingFrame then
   local f=CreateFrame('Frame',nil,UIParent,'BackdropTemplate');self.ratingFrame=f;f:SetSize(480,160);f:SetPoint('CENTER');f:SetFrameStrata('DIALOG');f:EnableMouse(true);f:SetBackdrop({bgFile='Interface\\Buttons\\WHITE8X8',edgeFile='Interface\\Tooltips\\UI-Tooltip-Border',edgeSize=16});f:SetBackdropColor(.025,.055,.12,1)
   local title=f:CreateFontString(nil,'OVERLAY','GameFontNormalLarge');title:SetPoint('TOP',0,-20);title:SetText('Rate your completed service · 5 is best')
-  for i=1,5 do local stars=i;local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');b:SetSize(76,30);b:SetPoint('TOPLEFT',24+(i-1)*87,-66);b:SetText(i..' / 5');b:SetScript('OnClick',function()if self:RateDeliveredOrder(self.ratingOrder,stars)then f:Hide();self:Notice('Star rating sent. Thank you!')end end)end
+  for i=1,5 do local stars=i;local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;b:SetSize(76,30);b:SetPoint('TOPLEFT',24+(i-1)*87,-66);b:SetText(i..' / 5');b:SetScript('OnClick',function()if self:RateDeliveredOrder(self.ratingOrder,stars)then f:Hide();self:Notice('Star rating sent. Thank you!')end end)end
   local close=CreateFrame('Button',nil,f,'UIPanelCloseButton');close:SetPoint('TOPRIGHT')
  end;self.ratingOrder=id;self.ratingFrame:Show();return true
 end

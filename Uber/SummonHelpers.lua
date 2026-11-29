@@ -3,7 +3,7 @@ local H={sent={}}
 local function notify(text)if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage('Summon helpers: '..text)end end
 local function db()SummonClickHelpersDB=SummonClickHelpersDB or {scope='TOWN',text='Could you help click a warlock summon near {place}? Please reply if available. Thank you!'};return SummonClickHelpersDB end
 local function location()return db().scope=='TOWN'and GetSubZoneText()or GetZoneText()end
-local function button(f,text,y,fn)local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');b:SetSize(500,28);b:SetPoint('TOPLEFT',20,y);b:SetText(text);b:SetScript('OnClick',fn);return b end
+local function button(f,text,y,fn)local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;b:SetSize(500,28);b:SetPoint('TOPLEFT',20,y);b:SetText(text);b:SetScript('OnClick',fn);return b end
 function H:Stop()if self.ticker then self.ticker:Cancel();self.ticker=nil end end
 function H:Send()
  self:Stop();if not self.resultsReady then notify('Wait for WHO results from your new search.');return end;local cfg=db();local place=location()

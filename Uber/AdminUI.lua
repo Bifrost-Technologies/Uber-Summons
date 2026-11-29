@@ -4,7 +4,7 @@ local function label(f,text,x,y,w,h,big)
  local t=f:CreateFontString(nil,"OVERLAY",big and "GameFontNormalLarge"or "GameFontHighlightSmall");t:SetPoint("TOPLEFT",x,y);t:SetSize(w,h or 26);t:SetJustifyH("LEFT");t:SetJustifyV("TOP");t:SetText(text);return t
 end
 local function button(f,text,x,y,w,fn)
- local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");b:SetPoint("TOPLEFT",x,y);b:SetSize(w,30);b:SetText(text);b:SetScript("OnClick",fn);return b
+ local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");if Uber.StyleButton then Uber:StyleButton(b)end;b:SetPoint("TOPLEFT",x,y);b:SetSize(w,30);b:SetText(text);b:SetScript("OnClick",fn);return b
 end
 local function edit(f,text,x,y,w,max)
  local e=CreateFrame("EditBox",nil,f,"InputBoxTemplate");e:SetPoint("TOPLEFT",x,y);e:SetSize(w,28);e:SetAutoFocus(false);e:SetMaxLetters(max or 70);e:SetText(text or "");e:SetScript("OnEscapePressed",function(s)s:ClearFocus()end);e:SetScript("OnEnterPressed",function(s)s:ClearFocus()end);return e
@@ -59,12 +59,12 @@ function U:Show()
   for _,child in ipairs({v:GetChildren()})do child:Hide()end
   for _,region in ipairs({v:GetRegions()})do region:Hide()end
   label(v,"Become an Uber provider",12,-4,850,38,true):SetTextColor(.30,.65,1)
-  label(v,"Creator & reviewer: "..self.FOUNDER..". Mage and Warlock applications go to his in-game mailbox for manual review. Open a mailbox to prepare your draft, then use WoW's Send button.",12,-54,850,68)
-  label(v,"Experience, spells, helpers, supplies, usual hours and timezone",12,-146,850)
-  self.application=edit(v,"",12,-184,850,160)
-  button(v,"Prepare application mail",12,-232,410,function()self:ApplyDriver(self.application:GetText())end)
-  button(v,"Refresh reviewed providers",450,-232,410,function()self:RefreshProvider()end)
-  label(v,"Your character is your identity. Applications do not open service until reviewed. Existing users must refresh the admin roster to receive revocations.",12,-292,850,64)
+  label(v,"Creator: "..self.FOUNDER..". Anyone can provide summons as a level 30+ Warlock or portals as a level 50+ Mage. No application is required.",12,-54,850,68)
+  label(v,"Warlock: level 30+ for summons. Mage: level 50+ for portals.",12,-146,850)
+  label(v,"Bring the reagents and spells required by the game. Opening service does not cast spells.",12,-184,850,38)
+  button(v,"Open provider desk",12,-232,410,function()self:Tab('Driver desk')end)
+  button(v,"Refresh providers",450,-232,410,function()self:RefreshProvider()end)
+  label(v,"Open Driver desk and use Open / close my service. Updated clients discover eligible providers through native guild and group channels.",12,-292,850,64)
   self.adminEntry=true -- Public builds contain no creator controls.
   button(v,"My receipts & delivery timeline",450,-382,410,function()self:ShowAudit()end)
   label(v,"Player-operated travel · Native addon messages · No chat input interception",12,-450,850,36)

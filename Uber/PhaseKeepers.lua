@@ -94,7 +94,7 @@ function U:Receive(text,sender,channel)
  end
  return receive(self,text,sender,channel)
 end
-local function button(f,text,y,fn)local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');b:SetSize(520,28);b:SetPoint('TOPLEFT',20,y);b:SetText(text);b:SetScript('OnClick',fn);return b end
+local function button(f,text,y,fn)local b=CreateFrame('Button',nil,f,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;b:SetSize(520,28);b:SetPoint('TOPLEFT',20,y);b:SetText(text);b:SetScript('OnClick',fn);return b end
 function P:Show()
  if not self.frame then
   local f=CreateFrame('Frame','UberPhaseKeepers',UIParent,'BackdropTemplate');self.frame=f;f:SetSize(565,530);f:SetPoint('CENTER');f:SetFrameStrata('DIALOG');f:SetClampedToScreen(true);f:EnableMouse(true)
@@ -131,6 +131,6 @@ function U:Tick()
  if P.hostButton then P.hostButton:SetText(state=='COOLDOWN'and ('Cooldown '..math.max(0,retry-now())..'s — auto resume enabled')or state=='BUSY'and 'Host paused — waiting for solo / outdoor / out of combat'or state=='READY'and ('Hosting — '..left..'/6 invitations left')or 'Host OFF — click to enable')end
  if P.hosting and (state~=P.lastState or now()-(P.advertisedAt or 0)>=30)then P.advertisedAt=now();P:Advertise()end
  P.lastState=state
- if self.frame and not self.phaseButton then P.entry=true;local b=CreateFrame('Button',nil,self.frame,'UIPanelButtonTemplate');self.phaseButton=b;b:SetPoint('BOTTOMLEFT',20,12);b:SetSize(180,26);b:SetText('Phase keepers');b:SetScript('OnClick',function()P:Show()end)end
+ if self.frame and not self.phaseButton then P.entry=true;local b=CreateFrame('Button',nil,self.frame,'UIPanelButtonTemplate');if Uber.StyleButton then Uber:StyleButton(b)end;self.phaseButton=b;b:SetPoint('BOTTOMLEFT',20,12);b:SetSize(180,26);b:SetText('Phase keepers');b:SetScript('OnClick',function()P:Show()end)end
 end
 SLASH_UBERPHASE1='/uberphase';SlashCmdList.UBERPHASE=function()P:Show()end

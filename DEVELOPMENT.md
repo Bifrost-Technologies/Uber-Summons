@@ -55,3 +55,16 @@ Both TOCs now declare 0.5.0. Stable publication requires tag v0.5.0: scripts/rel
 ## Stable push releases — 2026-11-22 (supersedes tag-only guidance)
 
 Owner requests stable public releases on default-branch pushes. Plain X.Y.Z TOC versions now produce CurseForge release and GitHub non-prerelease/latest downloads on default-branch pushes as well as matching version tags. Explicit beta/alpha versions retain their prerelease channels. Feature branches only build artifacts; existing publication gates remain. Branch ZIP/tag labels retain commit hashes to distinguish pushes. Increment the TOC version for subsequent user-facing updates. Both client TOCs must match. Local edits do not publish/promote old remote files; no push/upload was performed. Moderation, compatible game-version metadata and addon-manager matching still affect update availability. Stable channel classification is not proof that pending native acceptance checks passed.
+
+## Private summon log — 0.5.1
+
+SummonLog.lua adds the owner-requested private per-character Uber ticket/time/payment log and current-ticket party/raid status. It loads before PeerDiscovery; Protocol remains last. Logging observes existing delivery evidence without weakening native sender/booking/payment authority. See Uber/DEVELOPMENT.md for migration out of the guild addon, retention/pacing, evidence distinctions and regression/native validation status.
+
+
+## Open provider eligibility — 0.5.10, 2026-11-29
+
+Owner replaces mandatory creator approval with level 30+ Warlock / level 50+ Mage eligibility. OpenProviders.lua loads after PeerDiscovery and before final Protocol. Approved is the compatibility eligibility predicate: local native class/level must meet thresholds; legacy approved/founder records do not bypass missing level evidence. Existing explicit BANNED/REMOVED policies remain enforced. Admin and billing authority do not follow from eligibility; managed rates and receipts remain unchanged.
+
+PROVIDER1|class|level|timestamp enrolls only the authenticated native sender, not a named third party. Remote class/level is a sender claim, not server attestation. Final protocol still validates channel, byte/field bounds and receive budget before enrollment. Accept fresh (90s past / 10s future), integral bounded levels and supported classes only; reject older timestamps. Save at most 200 profiles for up to seven days for offline reservations; live booking still requires fresh native presence and matching realm/faction. Identity packets precede scope/presence/status per endpoint every 15 seconds at most, using existing dispatch/reachability/backoff; no global registry or cross-network capability is added. Older clients cannot discover unreviewed providers; providers and riders need the updated addon. Native multiplayer validation remains pending.
+
+Automatic login availability continues the existing service preference; it now checks native eligibility instead of creator approval. UI directs eligible users to Driver desk without an application. Level/world events refresh controls; loss of eligibility closes availability on the next existing tick. Legacy application/history/policy records are preserved. No publication authorized or performed.
