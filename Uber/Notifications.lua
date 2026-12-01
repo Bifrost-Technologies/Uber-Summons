@@ -73,10 +73,28 @@ function U:ShowMailbox()
  end
  self.mailFrame:Show();self.mailFrame:Raise();self:RefreshNotifications()
 end
+-- Keep the entire launcher outside the map, including on enlarged minimaps.
+local function minimapRimOffset(angle)
+ local function number(v)return not(issecretvalue and issecretvalue(v))and type(v)=='number'and v==v and v~=math.huge and v~=-math.huge end
+ local function size(method)
+  if type(method)=='function'then local ok,value=pcall(method,Minimap);if ok and number(value)and value>0 and value<=10000 then return value end end
+  return 140
+ end
+ if not number(angle)then angle=0 end
+ local radians=math.rad(angle%360);local x,y=math.cos(radians),math.sin(radians)
+ -- 28px includes half the largest launcher diagonal plus clear space.
+ local rx,ry=size(Minimap.GetWidth)/2+28,size(Minimap.GetHeight)/2+28
+ if type(GetMinimapShape)=='function'then
+  local ok,shape=pcall(GetMinimapShape)
+  if ok and not(issecretvalue and issecretvalue(shape))and shape=='SQUARE'then local factor=1/math.max(math.abs(x),math.abs(y));x,y=x*factor,y*factor end
+ end
+ return x*rx,y*ry
+end
+
 function U:PositionMinimap()
  local angle=self:NotificationDB().angle or 35
  if type(angle)~='number'then angle=35 end
- self.minimapButton:ClearAllPoints();self.minimapButton:SetPoint('CENTER',Minimap,'CENTER',math.cos(angle*math.pi/180)*82,math.sin(angle*math.pi/180)*82)
+ local x,y=minimapRimOffset(angle);self.minimapButton:ClearAllPoints();self.minimapButton:SetPoint('CENTER',Minimap,'CENTER',x,y)
 end
 function U:CreateMinimap()
  if self.minimapButton or not Minimap then return end
@@ -95,6 +113,7 @@ function U:CreateMinimap()
  b:SetScript('OnEnter',function(self)if GameTooltip then local unread,total=U:NotificationCounts();GameTooltip:SetOwner(self,'ANCHOR_LEFT');GameTooltip:SetText('Uber');GameTooltip:AddLine('Left-click: open/close · Right-click: mailbox',1,1,1);GameTooltip:AddLine(unread..' unread / '..total..' notifications',.4,1,.7);GameTooltip:AddLine('Drag to move around minimap.',.8,.8,.8);GameTooltip:Show()end end)
  b:SetScript('OnLeave',function()if GameTooltip then GameTooltip:Hide()end end)
  self:PositionMinimap();self:RefreshNotifications()
+ if Minimap.HookScript then Minimap:HookScript('OnSizeChanged',function()U:PositionMinimap()end)end
 end
 function U:HideMinimapGuide()
  if self.minimapGuide then self.minimapGuide:Hide()end
