@@ -73,9 +73,13 @@ for _,m in ipairs(sent)do assert(#m.message<=240 and not m.message:find('gold',1
 -- No invented booking for unmatched or ambiguous recipients.
 U.online=false;cast('UNIT_SPELLCAST_SENT','walkup','Alice-Realm');cast('UNIT_SPELLCAST_SUCCEEDED','walkup')
 local walkup=O:DB().orders[2];assert(not walkup.ticket,'offline/unbooked ritual is a walk-up, not an existing Uber ticket')
-clock=clock+3;O:Flush();assert(sent[#sent].message:find('Uber summon #',1,true))
--- Changed group drops stale chat; failed casts remain private and unannounced.
-U.online=true;cast('UNIT_SPELLCAST_SENT','failed');cast('UNIT_SPELLCAST_FAILED','failed');assert(#O.queue==0)
+clock=clock+3;O:Flush();assert(sent[#sent].message:find('Uber summon attempt #',1,true))
+-- Failed attempts warn once and never increase successful summons.
+U.online=true;local successes=O:SuccessfulCount();local notices=#localChat
+cast('UNIT_SPELLCAST_SENT','failed');cast('UNIT_SPELLCAST_START','failed');cast('UNIT_SPELLCAST_FAILED','failed')
+cast('UNIT_SPELLCAST_INTERRUPTED','failed');cast('UNIT_SPELLCAST_SUCCEEDED','failed')
+assert(O:SuccessfulCount()==successes and #localChat==notices+1,'failed cast warns once and late success never counts')
+assert(O.queue[#O.queue].message:find('summon was canceled',1,true));O.queue={}
 O:Announce(row,'summon arrival reported');raid=true;clock=clock+3;before=#sent;O:Flush();assert(#sent==before)
 O:Announce(row,'summon arrival reported');O:Flush();assert(sent[#sent].channel=='RAID')
 -- Existing guild history is imported privately, once, with no fabricated Uber tickets.
@@ -160,9 +164,10 @@ local summonStatus=0;C_IncomingSummon={IncomingSummonStatus=function()return sum
 cast('UNIT_SPELLCAST_SENT','auto-near','');cast('UNIT_SPELLCAST_START','auto-near')
 assert(#O.queue==1 and O.queue[1].message:find('summoning now',1,true),'announce at cast start, not after completion')
 cast('UNIT_SPELLCAST_SUCCEEDED','auto-near');assert(#O.queue==1,'cast end does not duplicate start announcement')
-nearby=true;O:CheckCompletions()
+local successfulBefore=O:SuccessfulCount();nearby=true;O:CheckCompletions()
+assert(O:SuccessfulCount()==successfulBefore+1,'only observed success increases summon count')
 assert(#O.queue==2 and O.queue[2].message:find('summon successful (nearby arrival observed)',1,true),'far-to-near transition announces success')
-O:CheckCompletions();assert(#O.queue==2,'arrival success announced only once')
+O:CheckCompletions();assert(#O.queue==2 and O:SuccessfulCount()==successfulBefore+1,'arrival success counted and announced only once')
 O.queue={};O.casts={};U.serviceCastTarget=nil;nearby=true
 cast('UNIT_SPELLCAST_SENT','already-here','');cast('UNIT_SPELLCAST_SUCCEEDED','already-here');O:CheckCompletions()
 assert(#O.queue==1,'already-nearby rider is not a new arrival')
@@ -174,4 +179,20 @@ nearby=true;O:CheckCompletions();assert(#O.queue==2,'acceptance and later proxim
 O.queue={};U.serviceCastTarget=nil
 cast('UNIT_SPELLCAST_SENT','ritual-self-payload','Provider-Realm')
 assert(O:DB().orders[#O:DB().orders].name=='Alice-Realm','selected group member wins over ritual self-target payload')
+-- STOP may precede SUCCEEDED; wait before reporting cancellation.
+O.queue={};O.casts={};U.serviceCastTarget=nil
+local countBefore=O:SuccessfulCount();local noticesBefore=#localChat
+cast('UNIT_SPELLCAST_SENT','stop-success','Alice-Realm');cast('UNIT_SPELLCAST_START','stop-success');cast('UNIT_SPELLCAST_STOP','stop-success')
+assert(#localChat==noticesBefore,'STOP alone waits for the terminal event')
+cast('UNIT_SPELLCAST_SUCCEEDED','stop-success')
+assert(not O.casts['stop-success'].row.cancelledAt and O:SuccessfulCount()==countBefore,'ritual success still waits for arrival')
+cast('UNIT_SPELLCAST_SENT','stop-cancel','Alice-Realm');cast('UNIT_SPELLCAST_START','stop-cancel');cast('UNIT_SPELLCAST_CHANNEL_STOP','stop-cancel')
+local stopped=O.casts['stop-cancel'].row
+clock=clock+11
+for _,frame in ipairs(frames)do if frame.scripts.OnUpdate then frame.scripts.OnUpdate(frame,1)end end
+assert(stopped.cancelledAt and #localChat==noticesBefore+1 and O:SuccessfulCount()==countBefore,'stopped cast warns after grace period without increasing count')
+-- Local cancellation warnings remain available with group chat disabled.
+O:DB().chat=false;O.queue={};noticesBefore=#localChat
+cast('UNIT_SPELLCAST_SENT','quiet-cancel','Alice-Realm');cast('UNIT_SPELLCAST_INTERRUPTED','quiet-cancel')
+assert(#localChat==noticesBefore+1 and #O.queue==0,'chat OFF preserves local warning only')
 print('PASS: Uber summon tickets, private timestamps/trades, validated arrival evidence and guild-ledger migration')

@@ -1,3 +1,8 @@
+## 0.5.13
+
+- Count successful summons only after acceptance or arrival evidence; label history IDs as attempts.
+- Warn when a summon fails, is interrupted, or stops without a confirmed result.
+
 ## 0.5.10
 
 - Permit level 30+ Warlocks and level 50+ Mages to provide service without creator approval; updated clients discover sender-bound provider profiles.

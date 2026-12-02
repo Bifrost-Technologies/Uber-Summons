@@ -209,3 +209,10 @@ Validation: affected guild (1,178 assertions / 24 module configurations), guild-
 ## Outer minimap rim — 0.5.12, 2026-11-29
 
 Owner observed launchers covering the map. Fixed 82px placement (or the private toolkit corner anchor) did not adapt to enlarged minimaps. Center now follows half the native minimap width/height plus 28 UI pixels, enough for the full button diagonal and a gap. Square shape, when reported by GetMinimapShape, projects onto the outer rectangular rim. Existing public saved angles/drag behavior are preserved; private toolkit starts on the left (180 degrees) to separate defaults. A native OnSizeChanged hook recalculates placement without idle polling. Missing/invalid dimensions use 140px fallback. Map scale inheritance is retained. Native resized-map/shape/visual validation remains pending; no public publication performed.
+
+
+## Successful summon count and cancellation — 0.5.13, 2026-12-02
+
+SummonLog.SuccessfulCount counts only successHandled records (native acceptance, observed far-to-near arrival, or existing corroborated arrival evidence). Requests, ritual completion, failures and interrupted casts retain private attempt history but do not increase this count. Walk-up identifiers now explicitly say summon attempt, since their monotonic IDs identify history rather than successful deliveries. Reload preserves recorded success flags; old ritual-only history is not promoted.
+
+CancelSummon gives a deduplicated local warning and, when order chat is enabled, a paced named party/raid cancellation update on FAILED/INTERRUPTED. STOP without a terminal result waits the existing ten seconds for late success before warning. Canceled rows cannot later count via arrival evidence. Existing identity, payment and delivery authority is unchanged. Regression: tests/uber-summon-log.lua covers failed/duplicate/late events and observed success counts. Native gameplay/event timing remains pending. GitHub source only; no publication or copy deployment.

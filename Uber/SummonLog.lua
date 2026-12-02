@@ -119,7 +119,7 @@ function O:Announce(row,status)
  if row.recipientKnown~=true then self.announcementState='Recipient unavailable. Select a party/raid member before casting Ritual of Summoning.';return end
  if not self:DB().chat then self.announcementState='Order chat is switched OFF.';return end
  local channel,context=self:Context();if not channel or #self.queue>=20 then self.announcementState='Waiting for a valid party/raid or chat queue space.';return end
- local ref=row.ticket and ('ticket '..row.ticket)or ('summon #'..row.id)
+ local ref=row.ticket and ('ticket '..row.ticket)or ('summon attempt #'..row.id)
  local message=('[Uber %s] %s - %s'):format(ref,row.name,status)
  if #message<=240 then self.queue[#self.queue+1]={message=message,channel=channel,context=context};self.announcementState='Named update queued for '..channel;return true end
 end
@@ -212,15 +212,29 @@ function O:ArrivalBaseline(row)
   row.rangeInitial=self:Nearby(member.unit);row.sawAway=row.rangeInitial==false;row.summonStatusBefore=self:SummonStatus(member.unit);return
  end end
 end
+function O:SuccessfulCount()
+ local count=0
+ for _,row in ipairs(self:DB().orders)do if type(row)=='table'and row.successHandled==true then count=count+1 end end
+ return count
+end
+function O:CancelSummon(cast,reason)
+ local row=cast.row
+ if row.successHandled or row.cancelledAt then return end
+ row.cancelledAt=epoch();row.status='Summon was canceled ('..reason..')'
+ cast.finished=true;cast.deadline=clock()+180
+ cast.attempt.status=row.status;cast.attempt.endedAt=row.cancelledAt
+ self:PrivateNotice(row.status..': '..row.name..'.')
+ self:Announce(row,'summon was canceled ('..reason..')')
+end
 function O:ConfirmSummon(row,reason)
- if row.successHandled then return end
+ if row.successHandled or row.cancelledAt then return end
  row.successHandled=true;row.successAt=epoch();row.successEvidence=reason
  self:Announce(row,'summon successful ('..reason..')')
 end
 function O:CheckCompletions()
  local newest={}
  for _,cast in pairs(self.casts)do local row=cast.row
-  if row.recipientKnown and row.ritualAt and not row.successHandled then
+  if row.recipientKnown and row.ritualAt and not row.successHandled and not row.cancelledAt then
    local k=key(row.name);if not newest[k]or row.id>newest[k].id then newest[k]=row end
   end
  end
@@ -291,7 +305,7 @@ function O:Cast(event,unit,a,b,c)
   cast.finished=true;cast.deadline=clock()+180;row.ritualAt=epoch();row.status='Ritual succeeded; arrival unconfirmed';attempt.status=row.status;attempt.ritualAt=row.ritualAt
   if not row.ritualAnnounced then row.ritualAnnounced=self:Announce(row,'summoning now; arrival unconfirmed')or nil end
  elseif (event=='UNIT_SPELLCAST_FAILED'or event=='UNIT_SPELLCAST_INTERRUPTED')and not cast.finished then
-  cast.finished=true;cast.deadline=clock()+180;row.status=event=='UNIT_SPELLCAST_FAILED'and 'Failed'or 'Interrupted';attempt.status=row.status;attempt.endedAt=epoch()
+  self:CancelSummon(cast,event=='UNIT_SPELLCAST_FAILED'and 'failed'or 'interrupted')
 
  elseif not cast.finished and (event=='UNIT_SPELLCAST_START'or event=='UNIT_SPELLCAST_CHANNEL_START')then
   row.status='Casting';row.startedAt=epoch();attempt.status='Casting'
@@ -354,7 +368,7 @@ function O:Refresh()
     lines[#lines+1]=stamp..' | '..(text(r.name)or 'Unknown')..' | Received '..money(r.received)..' | Gave '..money(r.given)..'\n'..(text(r.source)or 'Unknown source')..(r.orderID and (' | Order #'..r.orderID..' (inferred link)')or ' | Unassigned trade')
    else
     local received=self.receivedByOrder[r.id]
-    local ref=text(r.ticket)and ('Uber ticket '..r.ticket)or r.legacyID and ('Legacy #'..r.legacyID..' (no Uber ticket)')or ('Uber summon #'..tostring(r.id))
+    local ref=text(r.ticket)and ('Uber ticket '..r.ticket)or r.legacyID and ('Legacy #'..r.legacyID..' (no Uber ticket)')or ('Uber summon attempt #'..tostring(r.id))
     local payment=received and ('Trade received: '..money(received)..' (inferred link)')or 'Payment not recorded'
     if number(r.mailReceived,1,1e14)then payment=payment..' | Ticket mail receipt: '..money(r.mailReceived)end
     lines[#lines+1]=('%s | %s | %s\n%s: %s | %s'):format(ref,text(r.name)or 'Unknown',text(r.status)or 'Unknown',r.arrivedAt and 'Arrival evidence' or r.acceptedAt and 'Accepted' or r.ritualAt and 'Ritual cast' or r.requestedAt and 'Requested'or 'Queued',stamp,payment)
@@ -362,7 +376,7 @@ function O:Refresh()
   end
  end
  self.setList(#lines>0 and table.concat(lines,'\n\n')or 'No records yet. Only summons observed while this addon is loaded can be recorded.')
- self.status:SetText((self.view or 'Summons')..' | Page '..self.page..'/'..pages..' | Private history. Trade links are inferred.\n'..(self.announcementState or 'Order chat ready. Target a group member and cast Ritual of Summoning normally.'))
+ self.status:SetText((self.view or 'Summons')..' | Page '..self.page..'/'..pages..' | Successful summons: '..self:SuccessfulCount()..' | Private history. Trade links are inferred.\n'..(self.announcementState or 'Order chat ready. Target a group member and cast Ritual of Summoning normally.'))
  if self.chatButton then self.chatButton:SetText(db.chat and 'Order chat: ON'or 'Order chat: OFF')end
 end
 local V={}
@@ -529,7 +543,8 @@ f:SetScript('OnUpdate',function(_,dt)
  pcall(function()
   if not A:Allowed()then O.queue={};O.trade=nil;O.casts={};if O.frame then O.frame:Hide()end;if O.summonFrame then O.summonFrame:Hide()end;return end
   for id,cast in pairs(O.casts)do if clock()>=cast.deadline then
-   if not cast.finished and cast.row.status~='Ritual ended; result unconfirmed'then cast.row.status='Result unconfirmed';cast.attempt.status=cast.row.status end
+   if not cast.finished and cast.row.status=='Ritual ended; result unconfirmed'then O:CancelSummon(cast,'cast stopped')
+   elseif not cast.finished then cast.row.status='Result unconfirmed';cast.attempt.status=cast.row.status end
    O.casts[id]=nil
   end end
   if O.trade and (O.trade.closed and clock()-O.trade.closed>5 or clock()-O.trade.opened>180)then O.trade=nil end
